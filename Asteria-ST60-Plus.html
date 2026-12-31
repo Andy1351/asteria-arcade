@@ -59,7 +59,7 @@ body.skin:not(.book) #machine{padding:0;border:none;width:min(100%,max(370px,cal
 </style>
 <div id="boot" style="margin:3em auto;padding:1.5em;max-width:30em;line-height:2;color:#efeaff"><strong>ASTERIA　星辰娛樂</strong><br>正在啟動遊戲…<br>如果停在這裡，請用 Safari 開啟遊戲網址。聊天附件或「檔案」的預覽可能無法執行遊戲。</div>
 <style>#boot~header,#boot~main {display:none}button,input{touch-action:manipulation}#knob{-webkit-touch-callout:none;-webkit-user-select:none}body{padding-bottom:env(safe-area-inset-bottom)}</style>
-<header><b><i>✦</i> ASTERIA · P9</b><nav><button id="p">彈珠機　凜</button><button id="s">拉霸機　栞</button></nav><div class="wallet">✦ <span id="cash"></span><button id="preview">演出試看</button><button id="sound">聲音 關</button></div></header>
+<header><b><i>✦</i> ASTERIA · P10</b><nav><button id="p">彈珠機　凜</button><button id="s">拉霸機　栞</button></nav><div class="wallet">✦ <span id="cash"></span><button id="preview">演出試看</button><button id="sound">聲音 關</button></div></header>
 <main><section id="machine"><div class="marquee" id="mark"></div><canvas id="screen" width="1280" height="816"></canvas><div id="deck"></div></section>
 <aside><div class="tag" id="type"></div><h1 id="title"></h1><small id="hero"></small><div id="aim"><div id="chainStat" style="color:#ffe7ae;padding:5px 0;font-weight:bold;font-size:14px"></div><button id="leftAim">◀ 左打 瞄準</button> <button id="rightAim">右打 100% ▶</button><div id="route"></div><a style="color:#bff6ff" id="trial" href="#right">右打練習（不存檔）</a></div><div id="spec"></div><div id="voice"></div>
 <div class="panel play"><div class="line"><b id="phase" aria-live="polite"></b><span id="free"></span></div><div class="flex"><button class="primary" id="go"></button><button id="auto">自動遊玩</button></div><div class="muted" style="margin-top:10px" id="tip"></div></div>
@@ -281,20 +281,24 @@ function stage(q){
 }
 const COLORS=['#f2eeff','#58f59a','#b45cff','#ff4550','#ffd84a','#ff9df0'],TIER=['','流星予告','追星リーチ','星斬決戰'];
 function burst(x,y,n,col){for(let i=0;i<n;i++){let a=Math.random()*6.3,v=60+Math.random()*330;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5+Math.random()*.5,col})}if(sparks.length>260)sparks.splice(0,sparks.length-260)}
-const pins=[],wheels=[{x:172,a:0,v:0},{x:1000-172,a:0,v:0}],walls=[];
+const pins=[],wheels=[{x:128,a:0,v:0}],walls=[];
 for(let side of [false,true]){
  const X=x=>side?1000-x:x;
  for(let [x,y] of [[238,205],[221,215],[204,225],[187,242],[171,259],[156,279],[144,298],[133,318],[116,339],[150,338],[166,370],[139,371],[105,365],[126,398],[100,416],[144,434],[113,451],[82,478],[134,475],[106,504],[80,520],[126,527],[101,551],[72,561],[124,581],[91,588],[109,609],[134,625],[79,627],[146,646],[113,652],[90,671],[139,679],[102,694],[159,696],[119,712],[169,719],[269,770],[285,778],[301,785],[317,792],[333,799],[350,805],[367,812],[385,819],[403,827],[295,815],[313,828],[330,839],[351,850],[371,861],[392,882]])pins.push([X(x/1.024),y/1.024]);
  for(let [a,b,c,d] of [[500,164,260,248],[260,248,139,412],[139,412,139,636],[139,636,224,717],[224,717,500,717],[49,690,96,712],[323,891,488,932]])walls.push([X(a),b,X(c)-X(a),d-b])
 }
-const activePins=pins.filter(([x,y])=> y<625&&Math.hypot(x-500,y-522)<435 && (y<590||y>935||Math.abs(x-500)<381)&&walls.every(([a,b,h,k])=>{let f=Math.min(1,Math.max(0,((x-a)*h+(y-b)*k)/(h*h+k*k)));return Math.hypot(x-a-h*f,y-b-k*f)>18}));
-// 下半部的釘子：風車 → 道釘（中間兩處漏珠）→ 跳釘 → 命釘 → START，下面是接漏珠的散釘
-const ROAD=[];{let x=203;for(const n of [9,9,4]){for(let i=0;i<n;i++,x+=11)ROAD.push(x);x+=21-11}}
-for(const side of [0,1]){const add=(x,y)=>activePins.push([side?1000-x:x,y]);
- for(let i=0;i<6;i++)add(134+i*3,640+i*13); // ハカマ：風車上方的直排密釘
- for(const x of ROAD)add(x,726+(x-203)*.45); // 道釘三段，中間是漏珠的縫
- add(500-11.5,838); // 命釘
- for(const [x,y] of [[236,784],[258,802],[280,790],[300,818],[322,808],[344,836],[366,824],[388,852],[412,848],[434,870],[126,790],[146,802],[164,788]])add(x,y)}
+walls.length=0;
+for(const side of [0,1]){const X=x=>side?1000-x:x;for(const [a,b,c,e] of [[500,164,268,246],[268,246,181,358],[181,358,181,505],[181,505,298,598],[298,598,500,598],[300,884,440,925]])walls.push([X(a),b,X(c)-X(a),e-b])}
+const activePins=[],BALL=13,HIT=15; // HIT：球半徑加釘半徑
+{const L=(x,y)=>activePins.push([x,y]),R=(x,y)=>activePins.push([1000-x,y]);
+ // 寄釘：左側通道，球在中間彈跳
+ for(const [x,y] of [[222,236],[184,262],[150,292],[214,296],[120,330],[168,336],[98,372],[142,380],[78,418],[120,424],[160,430],[96,464],[140,472],[74,506],[118,514],[158,520]]){L(x,y);if(y<470)R(x,y)}
+ for(let i=0;i<5;i++)L(115+i*2.5,528+i*11); // 風車上方的直排密釘
+ let x=178;const road=[],gap=[34,34,0];[9,9,4].forEach((n,k)=>{for(let i=0;i<n;i++,x+=10.6)road.push(x);x+=gap[k]-10.6})
+ for(const x of road){L(x,608+(x-178)*0.5);if(x>250)R(x,608+(x-178)*0.5)} // 道釘三段
+ for(const f of [L,R]){f(500-15.9,738);for(const [x,y] of [[212,742],[262,768],[314,790],[352,836],[404,822],[160,716]])f(x,y)}
+}
+const POCKET=[[236,842],[764,842]]; // 普通入賞口，進了給 3 顆
 const step=1/300;
 let debt=0,lastHit=-9,stHit=-9;
 function launch(q){
@@ -323,29 +327,30 @@ function tick(b){
  let prev=b.y;
  b.vy+=1290*step;b.x+=b.vx*step;b.y+=b.vy*step;
  let dx=b.x-500,dy=b.y-522,dist=Math.hypot(dx,dy);
- if(dist>448){
+ if(dist>437){
   let nx=dx/dist,ny=dy/dist,vel=Math.max(0,b.vx*nx+b.vy*ny);
-  b.x=500+448*nx;b.y=522+448*ny;b.vx-=1.38*vel*nx;b.vy-=1.38*vel*ny
+  b.x=500+437*nx;b.y=522+437*ny;b.vx-=1.38*vel*nx;b.vy-=1.38*vel*ny
  }
  if(b.y>b.best+6||Math.abs(b.x-(b.sx??-99))>12){b.best=Math.max(b.best,b.y);b.sx=b.x;b.stall=0}else b.stall+=step;
- if(b.stall>.32){b.stall=0;b.jam=(b.jam||0)+1;b.vx=(b.x<500?1:-1)*(60+Math.random()*90);if(b.y>690){b.vy=-120-Math.random()*70*Math.min(3,b.jam);b.vx*=Math.min(2,.7+b.jam*.2)}else{b.vy=230;b.release=.17}}
+ if(b.stall>.32){b.stall=0;b.jam=(b.jam||0)+1;b.vx=(b.x<500?1:-1)*(60+Math.random()*90);if(b.y>540){b.vy=-120-Math.random()*70*Math.min(3,b.jam);b.vx*=Math.min(2,.7+b.jam*.2)}else{b.vy=230;b.release=.17}}
  if(b.release>0)b.release-=step;
  for(let [x,y,h,k] of walls){
   let f=Math.min(1,Math.max(0,((b.x-x)*h+(b.y-y)*k)/(h*h+k*k)));
-  const bump=reflect(b,x+h*f,y+k*f,5,.43);if(bump)b.touched=true;if(bump&&Math.abs(y-717)<1&&Math.abs(h)>190){wheels[x<500?0:1].v=x<500?6:-6}
+  const bump=reflect(b,x+h*f,y+k*f,BALL+3,.43);if(bump)b.touched=true;if(bump&&Math.abs(y-717)<1&&Math.abs(h)>190){wheels[x<500?0:1].v=x<500?6:-6}
  }
- if(!(b.release>0))for(let [x,y] of activePins)if(Math.abs(y-b.y)<12){const v=Math.hypot(b.vx,b.vy);if(reflect(b,x,y,8,.48)){b.hits++;b.vx+=(Math.random()-.5)*(b.y<735?110:40);fx('pin',v)}}
+ if(!(b.release>0))for(let [x,y] of activePins)if(Math.abs(y-b.y)<18){const v=Math.hypot(b.vx,b.vy);if(reflect(b,x,y,HIT,0.48)){b.hits++;b.vx+=(Math.random()-.5)*(b.y<560?90:40);fx('pin',v)}}
  for(let w of wheels){
-  let u=b.x-w.x,v=b.y-748;
-  if(reflect(b,w.x,748,36,.6)){
+  let u=b.x-w.x,v=b.y-612;
+  if(reflect(b,w.x,612,41,.55)){
    let kick=(u*b.vy-v*b.vx)/61;
    w.v=Math.max(-14,Math.min(14,w.v+kick*.025));
    b.vx-=w.v*v*.16;b.vy+=w.v*u*.16;b.hits++;fx('wheel')
   }
  }
  if(b.q.route&&b.q.power>=80&&prev<(b.q.route===1?615:535)&&b.y>=(b.q.route===1?615:535)&&b.x>=858&&b.x<=946)return 2;
-  if(!b.q.route&&b.q.power<80&&prev<852&&b.y>=852&&Math.abs(b.x-500)<15)return 1;
- if(b.y>886){b.out=true;fx('out');b.vx=(500-b.x)*5;b.vy=300;return 0}if(b.age>7)return -2;
+  if(!b.q.route&&b.q.power<80&&prev<738+16&&b.y>=738+16&&Math.abs(b.x-500)<18)return 1;
+ for(const [x,y] of POCKET)if(prev<y&&b.y>=y&&Math.abs(b.x-x)<17)return 3;
+ if(b.y>902){b.out=true;fx('out');b.vx=(500-b.x)*5;b.vy=300;return 0}if(b.age>14)return -2;
  return 0
 }
 function advance(dt){
@@ -357,6 +362,7 @@ function advance(dt){
    let b=balls[j],res=tick(b);if(!res)continue;
    balls.splice(j,1);let q=b.q;
    if(res===-3||res===-2){d.pending.splice(d.pending.indexOf(q),1);if(q.cost)d.coins+=q.cost;else d.free[0]++;d.plays[0]--;note(res===-3?'力道不足':'卡珠退回','退珠');save();refresh();continue}
+   if(res===3){d.coins+=3;fx('pocket');burst(b.x,b.y,10,'#9fffcf');q.k=-1;settle(q);note('普通入賞','+3');save();refresh();continue}
    if(res===2){
     d.pending.splice(d.pending.indexOf(q),1);
     if(q.route===1&&d.attack){
@@ -374,7 +380,7 @@ function advance(dt){
    if(res<0){q.k=-1;settle(q);continue}
    d.coins++;if(d.pending.filter(x=>x.status!=='flight').length>=(ticket?5:4)){d.pending.splice(d.pending.indexOf(q),1);lastHit=clock;fx('out');save();refresh();continue}
    q.k=roll(0,0,0,Math.random()*odds());q.digits=numbers(q.k);stage(q);if(q.color){fx('hold'+[0,1,1,2,3,3][q.color]);if(q.color>2)lampFlash=1}
-   d.pending.splice(d.pending.indexOf(q),1);d.pending.push(q);q.status='queue';lastHit=clock;fx('start');burst(500,866,26,'#8ffcff');save();refresh()
+   d.pending.splice(d.pending.indexOf(q),1);d.pending.push(q);q.status='queue';lastHit=clock;fx('start');burst(500,738+36,26,'#8ffcff');save();refresh()
   }
  }
 }
@@ -537,6 +543,7 @@ const SFX={
  pin:v=>{const k=Math.min(1,(v||300)/900);osc(0,2100+k*1700+Math.random()*500,.035+.03*k,.02+.06*k);osc(0,5200+Math.random()*900,.02,.02*k)},
  wheel:()=>{osc(0,760,.06,.06,'square',420);hiss(0,.05,.05,2600)},
  start:()=>{bell(0,81,.18);bell(.07,88,.18,.6)},
+ pocket:()=>{bell(0,76,.12,.3);bell(.06,79,.1,.3)},
  out:()=>{osc(0,170,.1,.09,'sine',80)},
  hold1:()=>run([79,84],.08,(t,k)=>bell(t,k,.12)),
  hold2:()=>run([76,82,88],.07,(t,k)=>{bell(t,k,.15);osc(t,N(k)/2,.15,.05,'square')}),
@@ -582,7 +589,7 @@ const SFX={
  reg:()=>{run([72,76,79,76,79,84],.12,(t,k)=>brass(t,k,.2,.09));boom(.6,.4)},
  big:()=>{SFX.win();const old=audio;setTimeout(()=>{if(audio===old&&sound)SFX.fanfare()},950)}
 };
-const LIST=[[['launch','發射'],['pin','碰到釘子'],['start','入賞'],['out','沒進'],['hold1','保留 綠'],['hold2','保留 紅'],['hold3','保留 金'],['stop1','數字停下'],['reach1','立直 弱'],['reach2','立直 中'],['reach3','立直 強'],['next','NEXT 擬似連'],['gimmick','徽章落下'],['zen','全回轉'],['slash','斬擊'],['charge','流星逼近'],['pushOn','PUSH 出現'],['pushRed','PUSH 紅色'],['push','按下 PUSH'],['win','中獎'],['lose2','沒中'],['fanfare','大獎開場'],['round','回合開始'],['coin','大獎入賞'],['chal','RUSH 挑戰'],['rush','RUSH 開始'],['stSpin','RUSH 抽選'],['stLast','RUSH 最後 10 轉'],['stEnd','RUSH 結束']],
+const LIST=[[['launch','發射'],['pin','碰到釘子'],['start','入賞'],['pocket','普通入賞'],['out','沒進'],['hold1','保留 綠'],['hold2','保留 紅'],['hold3','保留 金'],['stop1','數字停下'],['reach1','立直 弱'],['reach2','立直 中'],['reach3','立直 強'],['next','NEXT 擬似連'],['gimmick','徽章落下'],['zen','全回轉'],['slash','斬擊'],['charge','流星逼近'],['pushOn','PUSH 出現'],['pushRed','PUSH 紅色'],['push','按下 PUSH'],['win','中獎'],['lose2','沒中'],['fanfare','大獎開場'],['round','回合開始'],['coin','大獎入賞'],['chal','RUSH 挑戰'],['rush','RUSH 開始'],['stSpin','RUSH 抽選'],['stLast','RUSH 最後 10 轉'],['stEnd','RUSH 結束']],
  [['lever','拉桿'],['reel','停輪'],['chance','聽牌'],['lamp','告知燈亮'],['pay','獎金領取'],['none','沒中'],['replay','REPLAY'],['bell','鈴鐺'],['reg','REG'],['big','BIG']]];
 const a4=n=>({pin:600,launch:60,coin:4,reel:1})[n];
 function fx(n,a){
@@ -700,13 +707,13 @@ function plate6(){
  prism(0,166,132,238,14);C.restore()}
  for(let [x,y,h,k] of walls)if(y===164)emboss(x,y,x+h,y+k);jewel(500,208,66,'#7d56f4');ring(500,208,65,rim,6);flake6(500,207,54);
  for(let [x,y,h,k] of walls)if(y!==164)emboss(x,y,x+h,y+k);
- for(let [x,y] of activePins){dot(x+1,y+3,7,'#04020c');jewel(x,y,5.6,'#ffbd52')}
+ for(let [x,y] of activePins){dot(x+1,y+3,5.6,'#04020c');jewel(x,y,4.6,'#ffbd52')}
  for(let j=0;j<2;j++){
  C.save();if(j){C.translate(1000,0);C.scale(-1,1)}
- for(let y of [0,17,34])prism(62+y,837+y,246+y,929+y,7);
- C.restore()}
- for(let w of wheels){jewel(w.x,748,30,'#6d55b1');ring(w.x,748,30,rim,4)}
- box(456,856,88,32,12,'#07091a','#a8ffff',3);text('START',500,873,22);
+  C.restore()}
+ for(let w of wheels){jewel(w.x,612,28,'#6d55b1');ring(w.x,612,28,rim,4)}
+ for(const [x,y] of POCKET){box(x-25,y-2,50,30,9,'#0b1230','#7ef0c8',3);text('IN',x,y+14,17,'#b9ffe6','bold','Arial')}
+ box(450,738+27,100,34,12,'#07091a','#a8ffff',3);text('START',500,738+44,22);
  box(389,904,222,32,15,'#050413',rim,6);text('O  U  T',500,921,16,'#9787c1');
  box(28,1010,944,115,35,'#100d24',rim,7);
  for(let x of [320,680])line6([x,1028,x,1108],'#927dbb',2);
@@ -726,24 +733,24 @@ function original(){
  for(let i=0;i<32;i++){const a=i*Math.PI/16+(hot>2?0:clock*spd*.3),on=hot>2?(Math.floor(clock*spd*2)+i)%2:(i+Math.floor(clock*spd*2))%4===0;if(!on)continue;const c=win?'hsl('+((i*22+clock*400)%360)+' 100% 65%)':['#a98bff','#69b4ff','#ffc94a','#ff4458','#fff','#fff'][hot];glow(c,16);dot(500+482*Math.cos(a),522+482*Math.sin(a),hot>2?8:6,c)}}glow('transparent',0);
  // 兩個會開關的入賞口
  for(let [y,o,col] of [[535,open2,'#b77bff'],[615,open1,'#ffb03a']]){for(let s of [-1,1]){C.save();C.translate(902+s*46,y+34);C.rotate(s*(1.25*o));box(s<0?0:-46,-6,46,11,4,o>.5?col:'#6e6592','#fff9',2);C.restore()}if(o>.5){glow(col,20);box(862,y+44,80,8,4,col);glow('transparent',0)}}
- for(let w of wheels){C.save();C.translate(w.x,748);C.scale(.75,.75);C.rotate(w.a);for(let i=0;i<8;i++){C.rotate(Math.PI/4);line6([0,8,7,36],'#ddd4ff',4)}jewel(0,0,13,'#fff');C.restore()}
- C.save();C.beginPath();for(let p of [[248,303],[752,303],[840,426],[840,613],[755,694],[245,694],[160,613],[160,426]])C.lineTo(...p);C.closePath();C.strokeStyle=grad(300,400,...silver);C.lineWidth=18;C.stroke();C.clip();lcd(155,296,690,405);C.restore();
+ for(let w of wheels){C.save();C.translate(w.x,612);C.scale(.7,.7);C.rotate(w.a);for(let i=0;i<8;i++){C.rotate(Math.PI/4);line6([0,8,7,36],'#ddd4ff',4)}jewel(0,0,13,'#fff');C.restore()}
+ C.save();C.beginPath();for(let p of [[274,254],[726,254],[812,362],[812,501],[698,590],[302,590],[188,501],[188,362]])C.lineTo(...p);C.closePath();C.strokeStyle=grad(300,400,...silver);C.lineWidth=18;C.stroke();C.clip();lcd(184,248,632,346);C.restore();
  // 役物：雪花徽章落到畫面中央
  {const q=ticket;let k=0;if(q&&!m&&q.tier===3&&!q.zen){if(!q.shown)k=t>5.5&&t<7?Math.min(1,(t-5.5)*6):0;else if(q.k===3)k=Math.max(0,1-(t-q.shown)*.9)}
   if(k>0){const y=207+263*k+(k<1?0:Math.sin((t-5.6)*30)*14*Math.max(0,1-(t-5.6)*2.4));C.save();C.translate(500,y);C.rotate(clock*2.4);C.translate(-500,-y);glow('#bfe2ff',40);jewel(500,y,108,'#5a7dff');flake6(500,y,96);glow('transparent',0);C.restore();ring(500,y,112,'#fff',5)}}
  let n=d.pending.filter(q=>q.status==='queue').length;
- {const qs=d.pending.filter(q=>q.status==='queue');for(let i=0;i<n;i++){const c=COLORS[qs[i].color||0],k=qs[i].color?3*Math.sin(clock*8):0;if(qs[i].color)glow(c,22);jewel(425+50*i,684,14+k*.6,qs[i].color===5?'hsl('+(clock*300%360)+' 100% 70%)':c);glow('transparent',0)}}
+ {const qs=d.pending.filter(q=>q.status==='queue');for(let i=0;i<n;i++){const c=COLORS[qs[i].color||0],k=qs[i].color?3*Math.sin(clock*8):0;if(qs[i].color)glow(c,22);jewel(425+50*i,572,14+k*.6,qs[i].color===5?'hsl('+(clock*300%360)+' 100% 70%)':c);glow('transparent',0)}}
  let col=right()?'#ffce71':'#89ffff';
  box(278,88,444,58,21,'#100d2df7',col,2);text(guide(),500,118,27,col);
  for(let [y,label,on] of [[535,'電チュー',d.st],[615,'大入賞',d.attack]]){
  box(858,y,88,32,6,on?'#fdad35':'#201b38',on?'#fff7c7':'#61597d',3);text(label,902,y+16,18,on?'#310f02':'#c4bddd')}
  for(let b of balls){
  b.trail.push([b.x,b.y]);if(b.trail.length>6)b.trail.shift();
- b.trail.forEach(([x,y],j)=>dot(x,y,1+j,'#68f8ff88'));
- glow('#58ffff',13);jewel(b.x,b.y,8,'#cbfaff');glow('transparent',0)}
+ b.trail.forEach(([x,y],j)=>dot(x,y,2+j*1.4,'#68f8ff44'));
+ glow('#58ffff',13);jewel(b.x,b.y,BALL-1,'#e6f3ff');glow('transparent',0)}
  for(let p of sparks)box(p.x-2,p.y-2,5,5,2,p.col);
- if(clock-lastHit<.5){let k=(clock-lastHit)/.5;C.globalAlpha=1-k;ring(500,873,30+k*120,'#9ffcff',7);C.globalAlpha=1}
- if(clock-lastHit<.4){glow('#00ffff',18);text('START',500,873,24);glow('transparent',0)}
+ if(clock-lastHit<.5){let k=(clock-lastHit)/.5;C.globalAlpha=1-k;ring(500,738+44,30+k*120,'#9ffcff',7);C.globalAlpha=1}
+ if(clock-lastHit<.4){glow('#00ffff',18);text('START',500,738+44,24);glow('transparent',0)}
  text(d.coins.toLocaleString(),175,1084,41);text(d.power+'%',500,1073,30);
  box(366,1097,268,10,5,'#443356');if(d.power)box(366,1097,268*d.power/100,10,5,col);
  text('◆'.repeat(n)+'◇'.repeat(4-n),825,1083,33,'#dca4ff');
