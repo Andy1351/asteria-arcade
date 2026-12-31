@@ -59,7 +59,7 @@ body.skin:not(.book) #machine{padding:0;border:none;width:min(100%,max(370px,cal
 </style>
 <div id="boot" style="margin:3em auto;padding:1.5em;max-width:30em;line-height:2;color:#efeaff"><strong>ASTERIA　星辰娛樂</strong><br>正在啟動遊戲…<br>如果停在這裡，請用 Safari 開啟遊戲網址。聊天附件或「檔案」的預覽可能無法執行遊戲。</div>
 <style>#boot~header,#boot~main {display:none}button,input{touch-action:manipulation}#knob{-webkit-touch-callout:none;-webkit-user-select:none}body{padding-bottom:env(safe-area-inset-bottom)}</style>
-<header><b><i>✦</i> ASTERIA · P10</b><nav><button id="p">彈珠機　凜</button><button id="s">拉霸機　栞</button></nav><div class="wallet">✦ <span id="cash"></span><button id="preview">演出試看</button><button id="sound">聲音 關</button></div></header>
+<header><b><i>✦</i> ASTERIA · P10B</b><nav><button id="p">彈珠機　凜</button><button id="s">拉霸機　栞</button></nav><div class="wallet">✦ <span id="cash"></span><button id="preview">演出試看</button><button id="sound">聲音 關</button></div></header>
 <main><section id="machine"><div class="marquee" id="mark"></div><canvas id="screen" width="1280" height="816"></canvas><div id="deck"></div></section>
 <aside><div class="tag" id="type"></div><h1 id="title"></h1><small id="hero"></small><div id="aim"><div id="chainStat" style="color:#ffe7ae;padding:5px 0;font-weight:bold;font-size:14px"></div><button id="leftAim">◀ 左打 瞄準</button> <button id="rightAim">右打 100% ▶</button><div id="route"></div><a style="color:#bff6ff" id="trial" href="#right">右打練習（不存檔）</a></div><div id="spec"></div><div id="voice"></div>
 <div class="panel play"><div class="line"><b id="phase" aria-live="polite"></b><span id="free"></span></div><div class="flex"><button class="primary" id="go"></button><button id="auto">自動遊玩</button></div><div class="muted" style="margin-top:10px" id="tip"></div></div>
@@ -167,7 +167,8 @@ function numbers(k){
  return [l,(l+Math.floor(Math.random()*8))%9+1,r]
 }
 function start(){
- if(!m&&challenge)return;
+ if(!m&&(challenge||opening>0))return;
+ if(!m&&right()&&balls.filter(b=>b.q.route===(d.attack?1:2)).length>=(d.attack||d.st))return;
  if(m&&ticket){stop(locks.indexOf(false));return}
  if(!m&&auto&&(d.power>=80)!==right())aim(right()?100:(d.power<80?d.power:BEST));if((m&&hold>0)||(m?d.pending.length>=5:balls.length>=16)){if(!auto&&hold<=0)$('phase').textContent=m?'正在結算':'保留已滿，請稍候';return}
  let cost=m&&d.bb>0?0:d.free[m]?0:rules.cost[m];
@@ -215,7 +216,7 @@ function push(){if(challenge&&!m){if(challenge.t>1.2){fx('push');endAttack()}ret
 // 點畫面可以快轉到揭曉
 function skip(){if(challenge&&!m){push();return}if(!ticket||m||ticket.shown||t<1)return;if(ticket.push)push();else if(ticket.tier>1)t=Math.max(t,ticket.press-.01);else if(ticket.tier)t=ticket.end}
 function update(dt){
- clock+=dt;flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);lampFlash=Math.max(0,lampFlash-dt);open1+=((d.attack&&opening<=0?1:0)-open1)*Math.min(1,dt*9);open2+=((d.st?1:0)-open2)*Math.min(1,dt*9);for(let i=sparks.length;i--;){let p=sparks[i];p.l-=dt;p.vy+=520*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)sparks.splice(i,1)}mood();
+ clock+=dt;flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);lampFlash=Math.max(0,lampFlash-dt);shut=Math.max(0,shut-dt);open1+=((d.attack&&opening<=0&&!shut?1:0)-open1)*Math.min(1,dt*16);open2+=((d.st?1:0)-open2)*Math.min(1,dt*9);for(let i=sparks.length;i--;){let p=sparks[i];p.l-=dt;p.vy+=520*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)sparks.splice(i,1)}mood();
  if(hold>0&&(hold-=dt)<=0&&!ticket)show(0,m?'等待啟動':'準備發射');
  if(!m){
   advance(dt);
@@ -281,26 +282,35 @@ function stage(q){
 }
 const COLORS=['#f2eeff','#58f59a','#b45cff','#ff4550','#ffd84a','#ff9df0'],TIER=['','流星予告','追星リーチ','星斬決戰'];
 function burst(x,y,n,col){for(let i=0;i<n;i++){let a=Math.random()*6.3,v=60+Math.random()*330;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5+Math.random()*.5,col})}if(sparks.length>260)sparks.splice(0,sparks.length-260)}
-const pins=[],wheels=[{x:128,a:0,v:0}],walls=[];
-for(let side of [false,true]){
- const X=x=>side?1000-x:x;
- for(let [x,y] of [[238,205],[221,215],[204,225],[187,242],[171,259],[156,279],[144,298],[133,318],[116,339],[150,338],[166,370],[139,371],[105,365],[126,398],[100,416],[144,434],[113,451],[82,478],[134,475],[106,504],[80,520],[126,527],[101,551],[72,561],[124,581],[91,588],[109,609],[134,625],[79,627],[146,646],[113,652],[90,671],[139,679],[102,694],[159,696],[119,712],[169,719],[269,770],[285,778],[301,785],[317,792],[333,799],[350,805],[367,812],[385,819],[403,827],[295,815],[313,828],[330,839],[351,850],[371,861],[392,882]])pins.push([X(x/1.024),y/1.024]);
- for(let [a,b,c,d] of [[500,164,260,248],[260,248,139,412],[139,412,139,636],[139,636,224,717],[224,717,500,717],[49,690,96,712],[323,891,488,932]])walls.push([X(a),b,X(c)-X(a),d-b])
-}
-walls.length=0;
+const walls=[],wheels=[{x:128,a:0,v:0}];
 for(const side of [0,1]){const X=x=>side?1000-x:x;for(const [a,b,c,e] of [[500,164,268,246],[268,246,181,358],[181,358,181,505],[181,505,298,598],[298,598,500,598],[300,884,440,925]])walls.push([X(a),b,X(c)-X(a),e-b])}
-const activePins=[],BALL=13,HIT=15; // HIT：球半徑加釘半徑
-{const L=(x,y)=>activePins.push([x,y]),R=(x,y)=>activePins.push([1000-x,y]);
- // 寄釘：左側通道，球在中間彈跳
- for(const [x,y] of [[222,236],[184,262],[150,292],[214,296],[120,330],[168,336],[98,372],[142,380],[78,418],[120,424],[160,430],[96,464],[140,472],[74,506],[118,514],[158,520]]){L(x,y);if(y<470)R(x,y)}
- for(let i=0;i<5;i++)L(115+i*2.5,528+i*11); // 風車上方的直排密釘
- let x=178;const road=[],gap=[34,34,0];[9,9,4].forEach((n,k)=>{for(let i=0;i<n;i++,x+=10.6)road.push(x);x+=gap[k]-10.6})
- for(const x of road){L(x,608+(x-178)*0.5);if(x>250)R(x,608+(x-178)*0.5)} // 道釘三段
- for(const f of [L,R]){f(500-15.9,738);for(const [x,y] of [[212,742],[262,768],[314,790],[352,836],[404,822],[160,716]])f(x,y)}
+
+const BALL=13,HIT=16,activePins=[],mouth=38,lip=746;
+function row(x,y,n,dx,dy){for(let j=0;j<n;j++)activePins.push([x+dx*j,y+dy*j])}
+for(let [x,y] of [[182,262],[149,293],[148,341],[98,375],[141,382],[102,420],[142,430],[98,470],[141,478],[146,498]]){
+ row(x,y,1,0,0);if(y<420)row(1000-x,y,1,0,0)
+}
+row(111,526,4,4,12)
+for(let sign of [-1,1]){
+ let f=(x,y,n=1,dx=0,dy=0)=>row(500+sign*(500-x),y,n,-sign*dx,dy)
+ if(sign<0)f(200,620,2,11,5)
+ if(sign<0)f(312,671,4,11,5);f(396,709,2,11,5);
+ f(500-mouth,lip)
+ for(let [x,y] of [[161,702],[207,730],[266,753],[323,777],[382,801],[431,838],[295,831]])f(x,y)
+}
+walls.push([819,505,0,170]);
+const gates=[{y:650,id:1,name:'大入賞',c:'#ffb846'},{y:532,id:2,name:'電チュー',c:'#b69aff'}]
+function blade(g){
+ const o=g.id===1?open1:open2,a=o*1.15;
+ return [886,g.y,68*Math.sin(a),-68*Math.cos(a)]
+}
+function collide(b,x,y,h,k,r,e){
+ let f=Math.min(1,Math.max(0,((b.x-x)*h+(b.y-y)*k)/(h*h+k*k)));
+ return reflect(b,x+h*f,y+k*f,r,e)
 }
 const POCKET=[[236,842],[764,842]]; // 普通入賞口，進了給 3 顆
-const step=1/300;
-let debt=0,lastHit=-9,stHit=-9;
+const step=1/480;
+let shut=0,debt=0,lastHit=-9,stHit=-9;
 function launch(q){
  return {q,age:0,rail:true,angle:Math.PI-.67,speed:1540+q.power*3+Math.random()*30,x:135,y:810,vx:0,vy:0,trail:[],hits:0,best:0,stall:0}
 }
@@ -309,20 +319,21 @@ function reflect(b,x,y,r,e){
  if(u>=r*r)return false;
  let len=Math.sqrt(u)||.001,nx=dx/len,ny=dy/len,v=b.vx*nx+b.vy*ny;
  b.x=x+nx*r;b.y=y+ny*r;
- if(v<0){b.vx-=(1+e)*v*nx;b.vy-=(1+e)*v*ny}
+ if(v<0){if(v> -58)e=0;b.vx-=(1+e)*v*nx;b.vy-=(1+e)*v*ny}
  return v< -10
 }
 function tick(b){
  b.age+=step;
- if(b.out){b.x+=(500-b.x)*step*15;b.y+=step*300;return b.y>=917?-1:0}
+
+ if(b.out){let t=Math.min(1,(b.age-b.out)*3.8);b.x=b.ox+(500-b.ox)*t;b.y=901+24*t;return t>=1?-1:0}
  if(b.rail){
   b.speed+=1290*Math.cos(b.angle)*step;
   b.angle+=b.speed*step/466;
-  b.x=500+466*Math.cos(b.angle);b.y=522+466*Math.sin(b.angle);
-  const r=b.q.power>=80;
-  if(b.angle>=(r?5.38+(b.q.power-80)*.009:3.45+(b.q.power-30)*0.0135)){
-   b.rail=false;b.vx=r?-(32+Math.random()*95):18+Math.random()*80;if(b.q.power<30)return -3;b.vy=160+Math.random()*110
-  }return 0
+  const r=b.q.power>=80,end=r?5.38+(b.q.power-80)*.009:3.45+(b.q.power-30)*.0135;
+  let u=Math.max(0,Math.min(1,(b.angle-end+.20)*5)),radius=466-29*u*u*(3-2*u);
+  b.x=500+radius*Math.cos(b.angle);b.y=522+radius*Math.sin(b.angle);
+  if(u>=1){if(b.q.power<30)return -3;b.rail=false;b.vx=(r?-1:1)*(48+Math.random()*92);b.vy=180+Math.random()*95}
+  return 0
  }
  let prev=b.y;
  b.vy+=1290*step;b.x+=b.vx*step;b.y+=b.vy*step;
@@ -331,26 +342,33 @@ function tick(b){
   let nx=dx/dist,ny=dy/dist,vel=Math.max(0,b.vx*nx+b.vy*ny);
   b.x=500+437*nx;b.y=522+437*ny;b.vx-=1.38*vel*nx;b.vy-=1.38*vel*ny
  }
- if(b.y>b.best+6||Math.abs(b.x-(b.sx??-99))>12){b.best=Math.max(b.best,b.y);b.sx=b.x;b.stall=0}else b.stall+=step;
- if(b.stall>.32){b.stall=0;b.jam=(b.jam||0)+1;b.vx=(b.x<500?1:-1)*(60+Math.random()*90);if(b.y>540){b.vy=-120-Math.random()*70*Math.min(3,b.jam);b.vx*=Math.min(2,.7+b.jam*.2)}else{b.vy=230;b.release=.17}}
- if(b.release>0)b.release-=step;
- for(let [x,y,h,k] of walls){
-  let f=Math.min(1,Math.max(0,((b.x-x)*h+(b.y-y)*k)/(h*h+k*k)));
-  const bump=reflect(b,x+h*f,y+k*f,BALL+3,.43);if(bump)b.touched=true;if(bump&&Math.abs(y-717)<1&&Math.abs(h)>190){wheels[x<500?0:1].v=x<500?6:-6}
+
+ for(let [x,y,h,k] of walls)collide(b,x,y,h,k,16,.28)
+ for(let i=0;i<activePins.length;i++){
+  let [x,y]=activePins[i];if(Math.abs(b.y-y)>HIT||Math.abs(b.x-x)>HIT)continue;
+  let v=Math.hypot(b.vx,b.vy);
+  if(reflect(b,x,y,HIT,Math.max(.28,.52-v*.00025))){b.hits++;if(v>85)fx('pin',v)}
  }
- if(!(b.release>0))for(let [x,y] of activePins)if(Math.abs(y-b.y)<18){const v=Math.hypot(b.vx,b.vy);if(reflect(b,x,y,HIT,0.48)){b.hits++;b.vx+=(Math.random()-.5)*(b.y<560?90:40);fx('pin',v)}}
  for(let w of wheels){
   let u=b.x-w.x,v=b.y-612;
-  if(reflect(b,w.x,612,41,.55)){
+  if(reflect(b,w.x,612,41,.39)){
    let kick=(u*b.vy-v*b.vx)/61;
    w.v=Math.max(-14,Math.min(14,w.v+kick*.025));
-   b.vx-=w.v*v*.16;b.vy+=w.v*u*.16;b.hits++;fx('wheel')
+   b.vx-=w.v*v*.04;b.vy+=w.v*u*.04;b.hits++;fx('wheel')
   }
  }
- if(b.q.route&&b.q.power>=80&&prev<(b.q.route===1?615:535)&&b.y>=(b.q.route===1?615:535)&&b.x>=858&&b.x<=946)return 2;
-  if(!b.q.route&&b.q.power<80&&prev<738+16&&b.y>=738+16&&Math.abs(b.x-500)<18)return 1;
+
+ for(const g of gates){
+  const o=g.id===1?open1:open2;
+  if(b.q.route===g.id&&b.q.power>=80&&b.x>819&&b.y>=g.y-44&&prev<g.y-44&&o<.84){b.y=g.y-44.1;b.vy=0;b.vx*=.7;continue}
+  if(o<.01||b.x<800||Math.abs(b.y-g.y)>95)continue;
+  if(o>.8&&prev<g.y&&b.y>=g.y&&b.x>=830&&b.x<=886&&b.q.route===g.id&&
+    (g.id===1?d.attack&&opening<=0:d.st))return 2;
+  collide(b,...blade(g),17,.15)
+ }
+ if(prev<lip&&b.y>=lip&&Math.abs(b.x-500)<=mouth&&!b.q.route)return 1;
  for(const [x,y] of POCKET)if(prev<y&&b.y>=y&&Math.abs(b.x-x)<17)return 3;
- if(b.y>902){b.out=true;fx('out');b.vx=(500-b.x)*5;b.vy=300;return 0}if(b.age>14)return -2;
+ if(b.y>902){b.out=b.age;b.ox=b.x;fx('out');b.vx=(500-b.x)*5;b.vy=300;return 0}if(b.age>7)return -2;
  return 0
 }
 function advance(dt){
@@ -366,7 +384,7 @@ function advance(dt){
    if(res===2){
     d.pending.splice(d.pending.indexOf(q),1);
     if(q.route===1&&d.attack){
-     d.coins+=15;d.gain+=15;d.attack--;fx('coin',(full()-d.attack)%10);burst(902,632,10,'#ffcf6a');if(d.attack&&d.attack%10===0)fx('round');note('大入賞口','+15');
+     d.coins+=15;d.gain+=15;d.attack--;fx('coin',(full()-d.attack)%10);burst(858,650,10,'#ffcf6a');if(d.attack&&d.attack%10===0){fx('round');if(!balls.some(u=>u.q.route===1&&u.y>525&&u.x>805&&!u.rail))shut=.14};note('大入賞口','+15');
      if(!d.attack){if(d.chain===1&&!d.asked){d.asked=true;d.chal=true;challenge={t:0};fx('chal');show(2,'RUSH 挑戰 · 按 PUSH')}else endAttack()}
     }else if(q.route===2&&d.st){
      d.coins++;d.st--;d.turns++;fx(d.st<10?'stLast':'stSpin');stHit=clock;
@@ -712,7 +730,13 @@ function plate6(){
   C.restore()}
  for(let w of wheels){jewel(w.x,612,28,'#6d55b1');ring(w.x,612,28,rim,4)}
  for(const [x,y] of POCKET){box(x-25,y-2,50,30,9,'#0b1230','#7ef0c8',3);text('IN',x,y+14,17,'#b9ffe6','bold','Arial')}
- box(450,738+27,100,34,12,'#07091a','#a8ffff',3);text('START',500,738+44,22);
+ 
+ box(500-mouth,lip,mouth*2,38,10,'#090b1f','#b2a2ff',3);
+ box(500-mouth+3,lip,mouth*2-6,12,5,'#01020b');
+ line6([500-mouth+3,lip,500+mouth-3,lip],'#95ffff',3);
+ text('START',500,lip+26,18,'#ecfcff');
+ for(let x of [500-mouth,500+mouth])jewel(x,lip,4.6,'#ffd078')
+
  box(389,904,222,32,15,'#050413',rim,6);text('O  U  T',500,921,16,'#9787c1');
  box(28,1010,944,115,35,'#100d24',rim,7);
  for(let x of [320,680])line6([x,1028,x,1108],'#927dbb',2);
@@ -731,7 +755,15 @@ function original(){
  {const q=ticket,win=(q&&q.shown&&q.k===3)||opening>0,hot=win?5:lampFlash>0?4:challenge?3:q&&t>.9&&!q.shown?q.tier:right()?2:0,spd=[.75,1.4,2.4,4.5,6,5][hot];
  for(let i=0;i<32;i++){const a=i*Math.PI/16+(hot>2?0:clock*spd*.3),on=hot>2?(Math.floor(clock*spd*2)+i)%2:(i+Math.floor(clock*spd*2))%4===0;if(!on)continue;const c=win?'hsl('+((i*22+clock*400)%360)+' 100% 65%)':['#a98bff','#69b4ff','#ffc94a','#ff4458','#fff','#fff'][hot];glow(c,16);dot(500+482*Math.cos(a),522+482*Math.sin(a),hot>2?8:6,c)}}glow('transparent',0);
  // 兩個會開關的入賞口
- for(let [y,o,col] of [[535,open2,'#b77bff'],[615,open1,'#ffb03a']]){for(let s of [-1,1]){C.save();C.translate(902+s*46,y+34);C.rotate(s*(1.25*o));box(s<0?0:-46,-6,46,11,4,o>.5?col:'#6e6592','#fff9',2);C.restore()}if(o>.5){glow(col,20);box(862,y+44,80,8,4,col);glow('transparent',0)}}
+
+ for(const g of gates){
+  const o=g.id===1?open1:open2,[x,y,h,k]=blade(g),c=o>.8?g.c:'#766893';
+  box(830,y,56,31,5,'#0a0920',c,2);
+  box(830,y,56,10,3,o>.8?'#01010c':'#78698a');
+  text(g.name,858,y+20,13,o>.8?'#fff':'#c0b6cf');
+  if(o<=.01){box(830,y-3,56,8,4,"#9186b3","#eee",1)}if(o>.01){line6([x,y,x+h,y+k],'#281b39',12);line6([x,y,x+h,y+k],c,8);line6([x,y-3,x+h,y+k-3],'#fff',2);jewel(x+h,y+k,5,c)}
+  jewel(x,y,7,c)
+ }
  for(let w of wheels){C.save();C.translate(w.x,612);C.scale(.7,.7);C.rotate(w.a);for(let i=0;i<8;i++){C.rotate(Math.PI/4);line6([0,8,7,36],'#ddd4ff',4)}jewel(0,0,13,'#fff');C.restore()}
  C.save();C.beginPath();for(let p of [[274,254],[726,254],[812,362],[812,501],[698,590],[302,590],[188,501],[188,362]])C.lineTo(...p);C.closePath();C.strokeStyle=grad(300,400,...silver);C.lineWidth=18;C.stroke();C.clip();lcd(184,248,632,346);C.restore();
  // 役物：雪花徽章落到畫面中央
@@ -741,15 +773,13 @@ function original(){
  {const qs=d.pending.filter(q=>q.status==='queue');for(let i=0;i<n;i++){const c=COLORS[qs[i].color||0],k=qs[i].color?3*Math.sin(clock*8):0;if(qs[i].color)glow(c,22);jewel(425+50*i,572,14+k*.6,qs[i].color===5?'hsl('+(clock*300%360)+' 100% 70%)':c);glow('transparent',0)}}
  let col=right()?'#ffce71':'#89ffff';
  box(278,88,444,58,21,'#100d2df7',col,2);text(guide(),500,118,27,col);
- for(let [y,label,on] of [[535,'電チュー',d.st],[615,'大入賞',d.attack]]){
- box(858,y,88,32,6,on?'#fdad35':'#201b38',on?'#fff7c7':'#61597d',3);text(label,902,y+16,18,on?'#310f02':'#c4bddd')}
  for(let b of balls){
- b.trail.push([b.x,b.y]);if(b.trail.length>6)b.trail.shift();
- b.trail.forEach(([x,y],j)=>dot(x,y,2+j*1.4,'#68f8ff44'));
- glow('#58ffff',13);jewel(b.x,b.y,BALL-1,'#e6f3ff');glow('transparent',0)}
- for(let p of sparks)box(p.x-2,p.y-2,5,5,2,p.col);
- if(clock-lastHit<.5){let k=(clock-lastHit)/.5;C.globalAlpha=1-k;ring(500,738+44,30+k*120,'#9ffcff',7);C.globalAlpha=1}
- if(clock-lastHit<.4){glow('#00ffff',18);text('START',500,738+44,24);glow('transparent',0)}
+
+ let g=C.createRadialGradient(b.x-5,b.y-6,1,b.x,b.y,13);
+ ['white','#d9f6ff','#687bac','#182046','#daefff'].forEach((c,i)=>g.addColorStop(i/4,c));
+ dot(b.x+2,b.y+3,13,'#02021c88');dot(b.x,b.y,13,g);dot(b.x-4,b.y-5,3,'#fff')}
+ if(clock-lastHit<.5){let k=(clock-lastHit)/.5;C.globalAlpha=1-k;ring(500,lip+26,30+k*120,'#9ffcff',7);C.globalAlpha=1}
+ if(clock-lastHit<.4){glow('#00ffff',18);text('START',500,lip+26,24);glow('transparent',0)}
  text(d.coins.toLocaleString(),175,1084,41);text(d.power+'%',500,1073,30);
  box(366,1097,268,10,5,'#443356');if(d.power)box(366,1097,268*d.power/100,10,5,col);
  text('◆'.repeat(n)+'◇'.repeat(4-n),825,1083,33,'#dca4ff');
