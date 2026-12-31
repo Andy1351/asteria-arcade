@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#090b1c"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTERIA ✦ 星辰娛樂</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f5ff;background:radial-gradient(ellipse at 22% 42%,#252454,transparent 62%),#080b1b;font:15px/1.55 "Microsoft JhengHei",sans-serif;min-height:100vh;--hi:#bcb3ff;--dark:#5541ac;--gold:#ffdf9c}body.book{--hi:#ffd292;--dark:#a14a48;background:radial-gradient(ellipse at 25% 50%,#392032,transparent 65%),#0c0b1d}
+button,input{cursor:pointer;touch-action:manipulation}button{font:inherit;font-weight:700;background:#16192f;color:inherit;border:1px solid #414568;border-radius:10px;padding:10px 15px;transition:.16s}button:enabled:hover{filter:brightness(1.23);border-color:var(--hi)}button:enabled:active{transform:translateY(2px)}button:disabled{opacity:.42;cursor:default}button:focus-visible{outline:2px solid white}
+header,nav,footer,.line,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:16px 4vw;border-bottom:1px solid #ffffff19;background:#090b1cd9}header b{font:22px Georgia;letter-spacing:5px}header b i,#cash{color:var(--gold)}nav{gap:4px}nav button{background:none;border-color:transparent;color:#aaafce;padding:9px 18px}nav .on{background:#ffffff10;border-color:#ffffff2b;color:var(--hi)}.wallet{font-weight:bold;white-space:nowrap;font-size:17px;font-variant-numeric:tabular-nums}.wallet button{font-size:13px;margin-left:8px}
+main{max-width:1250px;padding:0 24px;margin:clamp(18px,4vh,50px) auto;display:grid;grid-template-columns: minmax(0,1fr) 336px;gap:32px;align-items:center}
+#machine{border:2px solid #7d85b6;border-radius:38px;background:linear-gradient(135deg,#394975,#06091d 10%,#202542 52%,#070918 85%,#434971);box-shadow:0 18px 65px #0008,inset 0 0 0 5px #090c20,inset 0 0 0 6px #ffffff40;padding:13px;position:relative;overflow:hidden}
+.marquee{text-align:center;letter-spacing:6px;font:italic 14px Georgia;letter-spacing:6px;color:#eee6ff;line-height:26px;text-shadow:0 0 10px var(--hi)}
+canvas{width:100%;display:block;border-radius:24px;background:#080a20}
+#deck{padding:14px 3% 8px;display:flex;gap:16px;align-items:center;justify-content:center}#deck button{flex:1}#deck label{width:47%;font-size:14px;color:#dddefb}input{width:100%;accent-color:var(--hi)}#push,.stop{border-radius:40px;height:60px;background:radial-gradient(ellipse at 50% 90%,var(--dark),#292e6e);border:3px double var(--hi);font:bold italic 20px Georgia;box-shadow:0 3px 0 #03061b,0 0 12px #adaaff44}#push.lit,.stop:enabled{animation:lit 1s infinite alternate;background:linear-gradient(#594dd5,#368cf5)}@keyframes lit{to{box-shadow:0 0 26px var(--hi),inset 0 0 10px white}}
+#reserve{letter-spacing:4px;color:var(--hi);white-space:nowrap}aside{padding:4px}small,.muted,footer{color:#adb1ce;font-size:13px}.tag{letter-spacing:3px;font:13px Georgia;letter-spacing:3px;color:var(--hi)}h1{font:700 39px/1.3 "PMingLiU",serif;letter-spacing:5px;margin:9px 0 4px}#voice{border-left:2px solid var(--hi);padding:4px 14px;color:#e6e5ff;margin:19px 0;font-size:15px}
+.panel{border-top:1px solid #ffffff24;padding:14px 0}.line{margin-bottom:10px}.line b{color:var(--hi)}.flex>*{flex:1}.primary{background:linear-gradient(115deg,#efeaff,var(--hi));color:#171430;font-size:18px;white-space:nowrap;padding:14px 10px;border:none}#auto.active{background:var(--dark)}#auto{flex:0 0 35%;padding:14px 5px}#history{height:93px;overflow:auto}#history div{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;color:#c0c6df}strong{color:var(--gold)}footer{margin-top:8px}footer button{font-size:13px;padding:7px 10px}dialog{background:#14172d;color:white;max-width:min(92vw,550px);border:1px solid #727a9f;border-radius:20px;line-height:1.85;padding:24px}dialog::backdrop{background:#020419bf}dialog h2{margin:0}#gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gallery canvas{border-radius:8px;cursor:zoom-in}#gallery canvas:fullscreen{object-fit:contain}#saved{font-size:12px;color:#9da6c4;margin-top:10px}
+@media(max-width:900px){main{grid-template-columns:1fr;max-width:740px;margin:14px auto;gap:14px;padding:0 12px}aside{display:flex;flex-direction:column}.panel.play{order:-1}header{flex-wrap:wrap;padding:10px 14px;gap:8px}nav{order:3;width:100%}nav button{flex:1;padding:6px}header b{font-size:16px;letter-spacing:2px}.wallet{font-size:14px}#machine{padding:8px;border-radius:23px}#deck{gap:8px;padding:8px 2% 5px}#push,.stop{height:46px;font-size:15px;padding:4px}#reserve{font-size:12px;letter-spacing:1px}h1{font-size:26px}.marquee{line-height:20px;font-size:11px}#voice{margin:10px 0}canvas{border-radius:14px}.panel{padding:9px 0}}
+main>*{min-width:0} #deck label,#deck input{min-width:0} @media(max-width:560px){main{grid-template-columns:minmax(0,1fr)}#deck label{width:40%}#reserve{letter-spacing:0}#deck{gap:4px}#deck label{font-size:12px}footer{gap:3px}footer button{padding:7px 6px}#auto{font-size:14px}}
+#deck #knob{flex:0 0 60px;height:60px;border:4px double #bab8d0;border-radius:50%;color:#fff;padding:0;touch-action:none;user-select:none;background:radial-gradient(#414267,#0e1126);box-shadow:inset 0 0 8px #9aa6ed;font-size:14px}#knob:active{box-shadow:0 0 18px #adaaff!important}
+@media(max-width:600px){.wallet button{padding:6px;font-size:12px;margin-left:3px}header b{font-size:13px;letter-spacing:1px}#deck #knob{flex-basis:42px;height:42px;font-size:11px}#deck label{width:34%}#reserve{font-size:11px}#push{min-width:54px}#deck{flex-wrap:wrap}}
+@media(max-width:365px){header b{display:none}.wallet{width:100%;text-align:right}}
+</style>
+<div id="boot" style="margin:3em auto;padding:1.5em;max-width:30em;line-height:2;color:#efeaff"><strong>ASTERIA　星辰娛樂</strong><br>正在啟動遊戲…<br>如果停在這裡，請用 Safari 開啟遊戲網址。聊天附件或「檔案」的預覽可能無法執行遊戲。</div>
+<style>#boot~header,#boot~main {display:none}button,input{touch-action:manipulation}#knob{-webkit-touch-callout:none;-webkit-user-select:none}body{padding-bottom:env(safe-area-inset-bottom)}</style>
+<header><b><i>✦</i> ASTERIA</b><nav><button id="p">彈珠機　凜</button><button id="s">拉霸機　栞</button></nav><div class="wallet">✦ <span id="cash"></span><button id="preview">演出試看</button><button id="sound">聲音 關</button></div></header>
+<main><section id="machine"><div class="marquee" id="mark"></div><canvas id="screen" width="1280" height="816"></canvas><div id="deck"></div></section>
+<aside><div class="tag" id="type"></div><h1 id="title"></h1><small id="hero"></small><div id="voice"></div>
+<div class="panel play"><div class="line"><b id="phase" aria-live="polite"></b><span id="free"></span></div><div class="flex"><button class="primary" id="go"></button><button id="auto">自動遊玩</button></div><div class="muted" style="margin-top:10px" id="tip"></div></div>
+<div class="panel"><div class="line">遊玩紀錄 <small id="total"></small></div><div id="history"></div></div>
+<footer><button id="help">玩法與機率</button><button id="album">星圖收藏</button><button id="refill">補充代幣</button></footer><div id="saved"></div></aside></main>
+<dialog id="modal"><div class="line"><h2 id="heading"></h2><button id="close">關閉 ✕</button></div><div id="info"></div></dialog>
+<script>
+window.addEventListener('error',function(e){let b=document.getElementById('boot');if(b&&e.message)b.textContent='啟動失敗，請將這行訊息回傳給我。 '+e.message});
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+</script><script>
+const rules={"initial":500,"cost":[1,3],"big":[5,4],"medium":[20,18],"small":[20,36],"prize":[32,27],"regular":[5,6],"free":[4,3],"target":65,"gate":40,"floor":15}
+,src=['Rin.png','Shiori.png'];
+const tracks=["RinBGM.wav", "ShioriBGM.wav"];
+'use strict';
+const $=id=>document.getElementById(id), C=$('screen').getContext('2d'), images=src.map(s=>{let im=new Image();im.onerror=()=>{document.getElementById('voice').textContent='角色圖片載入失敗，請重新整理或確認 PNG 已上傳。'};im.src=s;return im});
+const key='asteria.arcade.v1', fresh=()=>({coins:rules.initial,free:[0,0],plays:[0,0],stars:[0,0],seen:[1,1],power:65,log:[],pending:[],mode:0});
+let d=fresh(),local=true;
+try{let v=JSON.parse(localStorage.getItem(key));if(v&&Array.isArray(v.pending)&&Number.isFinite(v.coins))d=v}catch{local=false}
+let m=d.mode,auto=false,sound=false,audio,clock=0,next=0,ticket=null,t=0,frame=0,hold=0,locks=[true,true,true],reels=[1,3,2],balls=[],phase='',flash=0,ord=0;
+const title=['流星軌跡','星頁奇譚'],who=['雪宮凜','白羽栞'],lines=[['抬頭看，流星快來了。','跟上我，別讓它溜走了！','這一劍，會劃破夜空。','看到了嗎？那是我們的星星。'],['那個……要一起看這本書嗎？','等、等一下……我的書籤！','這一頁……好像有光。','找到了！謝謝你陪著我。']];
+function save(){try{localStorage.setItem(key,JSON.stringify(d))}catch{local=false}
+ $('saved').textContent=local?'本機自動儲存　·　僅限遊戲內試玩代幣':'此瀏覽器無法存檔　·　本次進度暫存於記憶體'}
+function emit(event,extra={}){window.dispatchEvent(new CustomEvent('asteria',{detail:{event,machine:m,coins:d.coins,free:d.free[m],...extra}}))}
+function tone(hz,len=.075){if(!sound||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;o.type='sine';g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+len);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+len)}
+function show(f,msg){frame=f;phase=msg;d.seen[m]|=1<<f;$('voice').textContent='「'+lines[m][frame]+'」';emit('Frame',{frame:f,phase:msg});refresh()}
+function refresh(){
+ $('cash').textContent=d.coins.toLocaleString();$('phase').textContent=phase;
+ $('free').textContent=d.free[m]?(m?'AT ':'RUSH ')+d.free[m]+' 次免費':'每次 ✦ '+rules.cost[m];
+ $('go').textContent=m?(ticket?'停下下一軸':'拉桿啟動'):'發射一發';
+ $('auto').textContent=auto?'停止自動':'自動遊玩';$('auto').classList.toggle('active',auto);
+ $('total').textContent=d.plays[m]+' 回　大獎 '+d.stars[m]+' 次';
+ $('history').innerHTML=d.log.map(a=>'<div><span></span><strong></strong></div>').join('')||'<small>開始遊玩後將記錄每次結果</small>';
+ Array.from($('history').children).forEach((el,i)=>{if(d.log[i]){el.firstChild.textContent=d.log[i][0];el.lastChild.textContent=d.log[i][1]}});
+ if(m){locks.forEach((v,i)=>$('b'+i).disabled=v||!ticket)}
+ else{$('reserve').textContent='保留 '+Array.from({length:4},(_,i)=>i<d.pending.filter(q=>q.status==='queue').length?'◆':'◇').join('');$('push').disabled=!(ticket&&frame===2);$('push').classList.toggle('lit',!$('push').disabled)}
+}
+function selectMachine(i){
+ m=d.mode=i;auto=false;hold=flash=0;next=0;document.body.classList.toggle('book',!!m);
+ $('p').className=m?'':'on';$('s').className=m?'on':'';
+ $('mark').textContent=m?'✦  STELLAR BOOK  ✦':'✧  METEOR TRACE  ✧';
+ $('type').textContent=m?'02   /   PACHI-SLOT':'01   /   PACHINKO';
+ $('title').textContent=title[m];$('hero').textContent='星辰娛樂　 /　'+who[m];
+ $('tip').textContent=m?'空白鍵啟動，按 1、2、3 分別停輪。中間橫列計獎。':'按住旋鈕連發，上下拖曳調力。空白鍵單發，進 START 後抽選，特寫時按 PUSH。';
+ $('deck').innerHTML=m?[0,1,2].map(j=>'<button class="stop" id="b'+j+'">STOP '+(j+1)+'</button>').join(''):'<label>發射力　<b id="pct">'+d.power+'%</b><input id="power" aria-label="發射力" type="range" min="0" max="100" value="'+d.power+'"></label><button id="push">PUSH</button><span id="reserve"></span>';
+ if(m)locks.forEach((_,j)=>$('b'+j).onclick=()=>stop(j));else{$('power').oninput=e=>{d.power=+e.target.value;$('pct').textContent=d.power+'%';save()};$('push').onclick=push}
+ attachDial();show(0,m?'等待啟動':'準備發射');save()
+}
+function note(a,b){d.log.unshift([who[m]+' · '+a,b]);d.log.length=Math.min(10,d.log.length)}
+function gate(p){return Math.max(rules.floor,rules.gate-Math.floor(Math.abs(p-rules.target)/2))}
+function roll(i,p,a,b){
+ if(!i&&a>=gate(p))return -1;
+ return b<rules.big[i]?3:b<rules.medium[i]?2:b<rules.small[i]?1:0
+}
+function symbol(k){return k===3?[0,0,0]:k===2?[1,1,1]:k===1?[2,2,2]:Math.random()<.48?[0,0,3]:[3,4,1]}
+function start(){
+ if(m&&ticket){stop(locks.indexOf(false));return}
+ if((m&&hold>0)||d.pending.length>=5){if(!auto&&hold<=0)$('phase').textContent=m?'正在結算':'保留已滿，請稍候';return}
+ let cost=d.free[m]?0:rules.cost[m];
+ if(d.coins<cost){auto=false;phase='代幣不足，請補充';refresh();return}
+ if(!cost)d.free[m]--;d.coins-=cost;d.plays[m]++;
+ let k=roll(m,d.power,Math.floor(Math.random()*100),Math.floor(Math.random()*100));
+ let q={k,cost,status:m?'spin':'flight',symbols:symbol(k),power:d.power};
+ d.pending.push(q);emit('Play',{cost});tone(m?208:730);
+ if(m){ticket=q;locks.fill(false);t=0;show(1,'追逐書籤 · 請停輪')}
+ else{balls.push({q,age:0,path:route(q)});if(!ticket&&hold<=0)show(0,'流星飛行中')}
+ save();refresh()
+}
+function stop(i){
+ if(!m||!ticket||i<0||i>2||locks[i])return;
+ locks[i]=true;reels[i]=ticket.symbols[i];tone(350+i*120);emit('Stop',{reel:i});
+ if(locks.every(Boolean)){settle(ticket);return}
+ if(locks.filter(Boolean).length===2)show(2,'最後一軸 · CHANCE');else refresh()
+}
+function settle(q,recover=false){
+ let index=d.pending.indexOf(q);if(index<0)return;
+ d.pending.splice(index,1);let k=q.k,pay=k===3?rules.prize[m]:k===2?rules.regular[m]:k===1?3:0;
+ if(k===3){d.free[m]+=rules.free[m];d.stars[m]++;d.seen[m]|=8}
+ d.coins+=pay;let result=['未入賞','擦身而過','再玩一次','星光賞','大獎'][k+1];
+ note(result,(pay?'+'+pay:'0')+(k===3?' ✦ +'+rules.free[m]+' 回':''));
+ if(!recover&&q===ticket){
+  ticket=null;hold=k===3?2.25:k>0?1.3:.75;flash=k>0?hold:0;
+  show(k>0?3:0,result+(pay?'  +'+pay:''));
+  tone(k>0?1040:140,.24)
+ }else if(!recover&&!ticket&&hold<=0)show(0,result);
+ emit('Result',{tier:k,pay});save();refresh()
+}
+function push(){if(ticket&&!m&&frame===2){tone(780);settle(ticket)}}
+function update(dt){
+ clock+=dt;flash=Math.max(0,flash-dt);
+ if(hold>0&&(hold-=dt)<=0&&!ticket)show(0,m?'等待啟動':'準備發射');
+ if(!m){
+  for(let j=balls.length-1;j>=0;j--){let b=balls[j];b.age+=dt;
+   if(b.age>=1.65){balls.splice(j,1);if(b.q.k===-1)settle(b.q);else{b.q.status='queue';tone(570);refresh()}}}
+  if(!ticket&&hold<=0){let q=d.pending.find(q=>q.status==='queue');if(q){ticket=q;q.status='draw';t=0;show(1,'追星預告 · 抽選中')}}
+  if(ticket){t+=dt;if(t>.86&&frame!==2&&(ticket.k>0||ticket.symbols[0]===0)){show(2,'REACH · 按 PUSH');tone(830)}
+   if(t>(frame===2?2.45:1.32))settle(ticket)}
+ }else if(ticket){t+=dt;if(auto&&t>.52*(locks.filter(Boolean).length+1))stop(locks.indexOf(false))}
+ if((auto||holding)&&clock>=next&&(!m||!ticket)&&hold<=0){start();next=clock+(m?.25:.39)}
+}
+function switchTo(i){holding=null;if(i===m)return;auto=false;refresh();if(d.pending.length){$('phase').textContent=m?'請先停完三軸':'等待剩餘光點結算';return}selectMachine(i)}
+$('p').onclick=()=>switchTo(0);$('s').onclick=()=>switchTo(1);
+$('go').onclick=start;$('auto').onclick=()=>{auto=!auto;next=0;refresh()};
+$('sound').onclick=()=>{if(!audio)audio=new AudioContext();audio.resume();sound=!sound;$('sound').textContent='聲音 '+(sound?'開':'關');tone(600)};
+function dialog(h,html){holding=null;auto=false;refresh();$('heading').textContent=h;$('info').innerHTML=html;$('modal').showModal()}
+$('close').onclick=()=>$('modal').close();
+$('refill').onclick=()=>{d.coins+=rules.initial;note('免費補充','+500');refresh();save()};
+$('help').onclick=()=>dialog('遊玩說明',`<b>流星軌跡 · 1 枚／發</b><p>力道越接近 65%，越容易進入 START。目前進口率 ${gate(d.power)}%。光點路徑依抽選結果演出，最多同時 5 發（含抽選中與保留）。入場後 5% 得 32 枚及 4 次免費發射，15% 得 5 枚。PUSH 或 Enter 可提前揭曉。</p><b>星頁奇譚 · 3 枚／回</b><p>三軸可以任意順序停止，只看中間一列。三個 7（4%）得 27 枚及 3 次免費轉動，三顆星（14%）得 6 枚，三個 RE（18%）返還 3 枚。停輪時機不改變結果。</p><p>每次獨立抽選。免費回合優先使用。角色演出會收進星圖。切台時先結算本局，重新整理會自動結算已扣款的回合。可不限次補充 500 枚，無購買或兌現功能。</p>`);
+$('album').onclick=()=>{dialog('星圖收藏','<p>遊玩兩台機器解鎖演出，點擊已解鎖圖片放大。</p><div id="gallery"></div>');images.forEach((im,i)=>{for(let j=0;j<4;j++){let e=document.createElement('canvas');e.width=800;e.height=450;let c=e.getContext('2d');if(d.seen[i]&(1<<j)){art(c,im,j,0,0,800,450);e.onclick=()=>e.requestFullscreen?.()}else{c.fillStyle='#9795c0';c.font='36px sans-serif';c.fillText(who[i]+' · '+['待機','追逐','特寫','入賞'][j]+'　未解鎖',160,235)}$('gallery').append(e)}})};
+addEventListener('keydown',e=>{if(e.repeat||$('modal').open||e.altKey||e.ctrlKey||e.metaKey)return;if(e.code==='Space'){e.preventDefault();start()}else if(m&&/^[123]$/.test(e.key))stop(+e.key-1);else if(!m&&e.key==='Enter'){e.preventDefault();push()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){holding=null;auto=false;refresh()}});
+
+
+function art(c,im,f,x,y,w,h){
+ if(!im.naturalWidth)return;
+ const sw=im.naturalWidth/2,sh=im.naturalHeight/2;
+ let ww=sw-6,hh=sh-6,dh=Math.min(hh,ww*h/w),dw=Math.min(ww,hh*w/h);
+ c.drawImage(im,sw*(f%2)+(sw-dw)/2,sh*(f>>1)+(sh-dh)*.33,dw,dh,x,y,w,h)
+}
+function box(x,y,w,h,r,col,edge,l=2){C.beginPath();C.roundRect(x,y,w,h,r);if(col){C.fillStyle=col;C.fill()}if(edge){C.lineWidth=l;C.strokeStyle=edge;C.stroke()}}
+function dot(x,y,r,col){C.beginPath();C.arc(x,y,r,0,Math.PI*2);C.fillStyle=col;C.fill()}
+function grad(y,h,...cols){let g=C.createLinearGradient(0,y,0,y+h);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));return g}
+function text(s,x,y,size,col='#fff',font='bold',face='sans-serif',stroke=0){
+ C.font=font+' '+size+'px '+face;C.textAlign='center';C.textBaseline='middle';C.lineJoin='round';
+ if(stroke){C.lineWidth=stroke;C.strokeStyle='#321632';C.strokeText(s,x,y)}
+ C.fillStyle=col;C.fillText(s,x,y)
+}
+const metal=grad(0,816,'#dae0ff','#544870','#d7b776','#72576e','#e9d3ab'),gold='#ffe5a2',ice='#abceff';
+function glow(color,s){C.shadowColor=color;C.shadowBlur=s}
+function comet(x,y,k){glow('#54cbff',18);dot(x,y,9*k,'#59ccff');dot(x,y,6*k,'white');glow('transparent',0)}
+function route(q){
+ let mirror=Math.random()<q.power/125,pts=[[1251,753],[1251,189],[1222,85],[1120,45],[823,38],[502,38],[216,48],[103,81]];
+ for(let j=0;j<10;j++)pts.push([66+(j%2)*19+Math.random()*43,118+j*52]);
+ pts.push([160,638],[230,675],[323,696]);
+ if(q.k<0)pts.push([389,731],[405,799]);else pts.push([431,676],[510,703],[574,684],[640,738]);
+ return pts.map(([x,y],i)=>[mirror?1280-x:x,y])
+}
+function lcd(x,y,w,h){
+ box(x-6,y-6,w+12,h+12,22,'#000',metal,7);
+ C.save();box(x,y,w,h,18,'#111');C.clip();art(C,images[m],frame,x,y,w,h);
+ box(x,y+h*.52,w,h*.5,0,grad(y+h*.52,h*.5,'#06081800','#070722de'));
+ for(let i=0;i<44;i++){let a=x+(i*159+clock*(12+i%9))%w,b=y+h-((i*213+clock*(11+i%30))%h);C.globalAlpha=.42+.38*Math.sin(i+clock*2);dot(a,b,1+i%3,m?'#ffd785':'#bedcff')}C.globalAlpha=1;
+ if(frame===1){for(let i=0;i<13;i++){let a=(clock*810+i*243)%w;box(x+a,y+(i*87)%h,65+i*8,2,1,'#ffffff66')}}
+ if(!m&&ticket){
+ let seven=frame===2;
+ for(let j of [0,1]){let px=x+(j?.88:.12)*w,py=y+.55*h;
+ text(seven?7:1+Math.floor(clock*17+j*5)%9,px,py,150,'#ffdc81','italic 900','Georgia',17);
+ text(seven?7:1+Math.floor(clock*17+j*5)%9,px,py,150,'#e83061','italic 900','Georgia',6)}
+ }
+ if(!frame&&hold<=0){
+ text(m?'星 頁 奇 譚':'流 星 軌 跡',x+w*.235,y+h-70,46,'white','bold','serif',3);
+ text(m?'S H I O R I    /    0 2':'R I N    /    0 1',x+w*.235,y+h-29,21,gold,'bold','Georgia')
+ }else{
+ let str=frame===3?(phase.startsWith('大獎')?(m?'BIG BONUS':'777  大当り！'):phase):frame===2?(m?'チャンス！':'リーチ！'):frame===1?(m?'星の栞':'流星予告'):phase;
+ glow('#e68123',18);text(str,x+w/2,y+h-62,frame===1?52:74,grad(y+h-100,77,'white','#ffef9a','#ed9221'),'italic 900','sans-serif',10);glow('transparent',0)}
+ if(flash>0){for(let i=0;i<60;i++){let a=i*3.88,r=(i*47+clock*180)%650;box(x+w/2+Math.cos(a)*r,y+h/2+Math.sin(a)*r,6,12,2,i%2?'#ffffdc':'#fdec69')}}
+ C.restore()
+}
+function field(){
+ box(15,11,1250,794,143,grad(0,816,'#303664','#141532','#31224a','#09172f'),metal,9);
+ glow('#775aff',16);box(34,30,1212,755,122,null,'#939bff',5);glow('transparent',0);
+ for(let i=0;i<140;i++)dot(65+(i*157)%1140,45+(i*233)%705,i%3+.4,'#d4cefb70');
+ for(let side of [0,1]){
+ C.save();if(side){C.translate(1280,0);C.scale(-1,1)}
+ for(let j=0;j<10;j++)for(let i=0;i<3;i++){
+ let x=61+i*41+(j%2)*19,y=125+j*51;
+ dot(x,y+4,9,'#06081c');dot(x,y,8,'#cc965c');dot(x-1,y-2,6,'#f0c587');dot(x-3,y-4,3,'white')}
+ for(let i=0;i<10;i++){let x=163+i*41,y=625+i*6;
+ dot(x,y,7,gold);dot(x,y+41,6,'#c9b6ff');dot(x+15,y+19,5,'#ffe9bd')}
+ for(let x of [109,500]){let y=x===109?642:738;
+ C.save();C.translate(x,y);C.rotate(clock*.7);dot(0,0,38,'#131733');for(let j=0;j<8;j++){C.rotate(Math.PI/4);box(-4,8,9,25,4,'#ada8ed')}dot(0,0,10,gold);C.restore()}
+ C.restore()}
+ lcd(190,90,900,507);
+ text('✦    A  S  T  E  R  I  A    ✦',640,56,26,ice,'normal','Georgia');
+ let hit=balls.some(b=>b.q.k>=0&&b.age>1.53);glow(hit?'#fff':'#8677ff',hit?35:13);
+ box(544,714,192,55,21,hit?'#696feb':'#211741','#d7ceff',4);text('START',640,743,29,'white','bold','Georgia');glow('transparent',0);
+ for(let b of balls){
+ for(let j=9;j>=0;j--){let pos=Math.max(0,(b.age-j*.011)/1.65)*(b.path.length-1),idx=Math.floor(pos),f=pos-idx,[x,y]=b.path[idx],[a,h]=b.path[idx+1];comet(x+(a-x)*f,y+(h-y)*f,1-j*.09)}
+ }
+}
+function slot(){
+ lcd(24,14,1232,441);
+ box(14,477,1252,328,32,'#111126',metal,7);
+ box(165,488,950,306,14,grad(488,306,'#665d78','#eae3db','#fff8ea','#eae3db','#665d78'),metal,5);
+ for(let j=0;j<3;j++){let x=325+j*315;C.save();box(x-153,490,306,302,0);C.clip();
+ let pos=locks[j]?reels[j]:clock*(9+j),v=Math.floor(pos);
+ for(let k=-2;k<=2;k++){
+ let sym=(v+k+5)%5,y=640+(k-(pos-v))*101;
+ if(sym===2){box(x-91,y-31,182,62,31,grad(y-31,62,'#4cafef','#10276c','#246bc6'),gold,4)}
+ let base=['#cd0026','#f79709','#ffffff','#803cbc','#059982'][sym];
+ let icon=['7','✦','REPLAY','☾','♦'][sym],sz=[98,90,32,86,90][sym];
+ text(icon,x,y+3,sz,'#43142a','italic 900','Georgia',7);
+ text(icon,x,y,sz,grad(y-38,70,'#fff',base,base,'#fbcc6e'),'italic 900','Georgia',2)}
+ C.restore();if(j<2)box(x+153,490,9,300,0,'#332e45')}
+ box(161,589,958,102,8,null,flash?'#ffb200':'#a682524f',5);
+ for(let x of [92,1188]){text(x===92?'▶':'◀',x,640,55,gold);text('✧',x,546,40,ice);text('✧',x,739,40,ice)}
+}
+let last=0;
+function draw(now){
+ let dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!$('modal').open&&!document.hidden)update(dt);
+ C.clearRect(0,0,1280,816);if(m)slot();else field();
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw);
+
+const bgm=tracks.map(url=>{let a=new Audio(url);a.volume=.26;a.loop=true;return a});
+function syncMusic(){bgm.forEach((a,i)=>{if(sound&&!document.hidden&&m===i)a.play().catch(()=>{});else a.pause()})}
+$('sound').addEventListener('click',syncMusic);
+for(let id of ['p','s'])$(id).addEventListener('click',syncMusic);
+document.addEventListener('visibilitychange',syncMusic);
+
+let holding=null, demoTimer;
+function attachDial(){
+ if(m)return;
+ const b=document.createElement('button');
+ b.id='knob';b.title='按住連發，上下拖曳調力';b.textContent='按住';
+ $('deck').appendChild(b);
+ b.onpointerdown=e=>{
+  if(e.button!==0||holding)return;
+  b.setPointerCapture(e.pointerId);auto=false;holding={y:e.clientY,p:d.power,id:e.pointerId};
+  start();next=clock+.4;refresh()
+ };
+ b.onpointermove=e=>{
+  if(holding&&holding.id===e.pointerId){$('power').value=holding.p+holding.y-e.clientY;$('power').dispatchEvent(new Event('input'))}
+ };
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>holding=null;
+ b.oncontextmenu=e=>e.preventDefault()
+}
+function preview(){
+ dialog('演出試看','<canvas id="demo" width="832" height="468"></canvas><p class="flex"><button id="cycle">連續播放</button><button id="advance">下一幕</button></p><b id="caption"></b><p>預覽不消耗代幣，不會解鎖收藏。關閉後回到原本進度。</p>');
+ let j=0;
+ function paint(){
+  let ctx=$('demo').getContext('2d');
+  art(ctx,images[m],j,0,0,832,468);
+  $('caption').textContent=['待機','追逐預告','特寫','中獎'][j]+'　'+lines[m][j];
+  j=(j+1)%4
+ }
+ function play(){clearInterval(demoTimer);paint();demoTimer=setInterval(paint,1650)}
+ $('advance').onclick=()=>{clearInterval(demoTimer);paint()};$('cycle').onclick=play;play()
+}
+$('modal').addEventListener('close',()=>clearInterval(demoTimer));
+$('preview').onclick=preview;addEventListener('blur',()=>{holding=null;auto=false;refresh()});
+selectMachine(m);for(let q of [...d.pending])settle(q,true);
+
+document.getElementById('boot').remove();
+
+</script></html>
