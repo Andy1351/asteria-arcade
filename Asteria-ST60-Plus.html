@@ -86,6 +86,7 @@ const demo=location.hash==='#demo',practice=demo||location.hash==='#right',key=p
 let d=fresh(),local=true;const full=()=>d.full||100,odds=()=>399;
 try{let v=JSON.parse(localStorage.getItem(key));if(v&&Array.isArray(v.pending)&&Number.isFinite(v.coins))d=v}catch{local=false}
 if(d.st>60)d.st=60;
+if(!Number.isFinite(d.since))d.since=0;if(!Array.isArray(d.hits))d.hits=[];
 if(!d.p6){d.attack=0;d.st=0;d.power=44;d.p6=true}if(d.p7!==2){if(d.power<80)d.power=44;d.p7=2;delete d.easy}if(demo)d={...fresh(),coins:9999,p6:true,p7:2};else if(practice)d={...fresh(),attack:100,follow:true,power:100,p6:true,p7:2};
 if(d.setting!==3){
  for(let q of d.pending){if(q.cost)d.coins+=q.cost;else d.free[d.mode]++}
@@ -95,7 +96,7 @@ if((d.attack||d.st)&&!d.chain){d.chain=1;d.gain=(full()-(d.attack||0))*15}
 let resultUntil=-1;
 function finishChain(){
  d.lastChain={n:d.chain,g:d.gain};note(d.chain+' 連結束','總獲得 '+d.gain.toLocaleString()+' 珠');
- d.chain=0;d.gain=0;resultUntil=clock+4;hold=4;fx('stEnd');aim(BEST)
+ d.chain=0;d.gain=0;d.since=0;resultUntil=clock+4;hold=4;fx('stEnd');aim(BEST)
 }
 const BEST=44;let m=d.mode,auto=false,sound=false,audio,clock=0,next=0,ticket=null,t=0,frame=0,hold=0,locks=[true,true,true],reels=[1,3,2],balls=[],phase='',flash=0,ord=0;
 const title=['流星軌跡','星頁奇譚'],who=['雪宮凜','白羽栞'],lines=[['抬頭看，流星快來了。','跟上我，別讓它溜走了！','這一劍，會劃破夜空。','看到了嗎？那是我們的星星。'],['那個……要一起看這本書嗎？','等、等一下……我的書籤！','這一頁……好像有光。','找到了！謝謝你陪著我。']];
@@ -122,9 +123,10 @@ function refresh(){
  $('free').textContent=m&&d.bb>0?'獎金 殘 '+d.bb:m&&d.lamp?'告知燈亮':d.free[m]?d.free[m]+' 次免費':'每次 ✦ '+rules.cost[m];
  $('go').textContent=m?(ticket?'停下下一軸':'拉桿啟動'):'發射一發';
  $('auto').textContent=auto?'停止自動':'自動遊玩';$('auto').classList.toggle('active',auto);
- $('total').textContent=m?d.plays[1]+' G　BIG '+d.stars[1]+'　REG '+d.reg:d.plays[0]+' 發　'+d.turns+' 轉　大當 '+d.stars[0];
+ $('total').textContent=m?d.plays[1]+' G　BIG '+d.stars[1]+'　REG '+d.reg:(d.chain?'大當中（第 '+(d.hits[0]??d.since)+' 轉中）':'目前 '+d.since+' 轉')+'　大當 '+d.stars[0];
  $('history').innerHTML=d.log.map(a=>'<div><span></span><strong></strong></div>').join('')||'<small>開始遊玩後將記錄每次結果</small>';
  Array.from($('history').children).forEach((el,i)=>{if(d.log[i]){el.firstChild.textContent=d.log[i][0];el.lastChild.textContent=d.log[i][1]}});
+ if(!m&&d.hits.length){const h=d.hits,row=document.createElement('div');row.id='hits';row.innerHTML='<span></span><strong></strong>';row.firstChild.textContent='每次大當轉數（新→舊）';row.lastChild.textContent=h.slice(0,5).join('、')+(h.length>1?'　平均 '+Math.round(h.reduce((a,b)=>a+b,0)/h.length):'');$('history').prepend(row)}
  if(m){locks.forEach((v,i)=>$('b'+i).disabled=v||!ticket)}
  else{$('reserve').textContent='保留 '+Array.from({length:4},(_,i)=>i<d.pending.filter(q=>q.status==='queue').length?'◆':'◇').join('');$('push').disabled=!((ticket&&ticket.push)||challenge);$('push').classList.toggle('lit',!$('push').disabled)}
 }
@@ -198,10 +200,10 @@ function stop(i){
 const SPEED=24;
 function settle(q,recover=false){
  let index=d.pending.indexOf(q);if(index<0)return;
- d.pending.splice(index,1);let k=q.k,pay=m?(recover?q.cost||0:q.pay||0):0;if(m&&recover)k=0;if(!m&&k>=0)d.turns++;if(m&&k===2)d.reg++;
- if(!m&&k===3){pay=0;d.chain=1;d.asked=false;d.gain=0;resultUntil=-1;d.full=100;d.attack=d.full;d.st=0;d.follow=q.rush??Math.random()<.55;d.extra=0;if(!recover){opening=3.2;fx('fanfare')}d.stars[0]++;d.seen[0]|=8;d.power=100;if($('power')){$('power').value=100;$('pct').textContent='100%'}}else if(m&&!recover){if(k===3||k===2){d.bb=k===3?240:96;d.bbk=k;d.flag=0;d.lamp=false;if(k===3)d.stars[1]++;d.seen[1]|=8;lampFlash=2}else if(d.bb>0){d.bb-=pay;if(d.bb<=0){d.bb=0;setTimeout(()=>fx('stEnd'),500)}}else if(d.flag&&!d.lamp){d.lamp=true;setTimeout(()=>fx('lamp'),350)}}
+ d.pending.splice(index,1);let k=q.k,pay=m?(recover?q.cost||0:q.pay||0):0;if(m&&recover)k=0;if(!m&&k>=0){d.turns++;if(!d.chain)d.since++}if(m&&k===2)d.reg++;
+ if(!m&&k===3){pay=0;d.hits.unshift(d.since);d.hits.length=Math.min(30,d.hits.length);d.chain=1;d.asked=false;d.gain=0;resultUntil=-1;d.full=100;d.attack=d.full;d.st=0;d.follow=q.rush??Math.random()<.55;d.extra=0;if(!recover){opening=3.2;fx('fanfare')}d.stars[0]++;d.seen[0]|=8;d.power=100;if($('power')){$('power').value=100;$('pct').textContent='100%'}}else if(m&&!recover){if(k===3||k===2){d.bb=k===3?240:96;d.bbk=k;d.flag=0;d.lamp=false;if(k===3)d.stars[1]++;d.seen[1]|=8;lampFlash=2}else if(d.bb>0){d.bb-=pay;if(d.bb<=0){d.bb=0;setTimeout(()=>fx('stEnd'),500)}}else if(d.flag&&!d.lamp){d.lamp=true;setTimeout(()=>fx('lamp'),350)}}
  d.coins+=pay;let result=['未入賞','未中獎','REPLAY','REG','大獎','鈴鐺'][k+1];
- note(result,(pay?'+'+pay:'0')+(k===3&&!m?' 右打 ▶':k===3?' 開始':''));
+ note(result,k===3&&!m?'第 '+d.hits[0]+' 轉':(pay?'+'+pay:'0')+(k===3?' 開始':''));
  if(!recover&&q===ticket){
   endDigits=q.digits;ticket=null;hold=k===3?(m?3.2:.3):k===2?2:m?(k?.45:.2):q.tier?.4:.2;flash=k===3||k===2?hold:0;
   show(k===3||k===2?3:0,result+(pay?'  +'+pay:''));
